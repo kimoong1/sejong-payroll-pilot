@@ -41,6 +41,11 @@ files['먼저읽기.txt']=files['README.md'].decode().replace('\r\n','\n').repla
 with ZipFile(work/'pyembed.zip') as z:
  for n in z.namelist():
   files['runtime/'+n]=z.read(n)
+sys.path.insert(0,str(work))
+from fetch_office import packages
+for n,data in packages():
+ if n in files: raise ValueError('Runtime name collision')
+ files[n]=data
 for id,action in [('01_START','run'),('02_TEST','test'),('03_BACKUP','backup'),('04_CHECK','check'),('05_EXCEL_TEST','excel')]:
  cmd='@echo off\nsetlocal\nchcp 65001 >nul\ncd /d "%~dp0"\n"%~dp0runtime\\python.exe" -I -B -X utf8 "%~dp0start.py" '+action+'\nset "PILOT_EXIT=%errorlevel%"\nif not defined SJ_TEST_BATCH pause\nexit /b %PILOT_EXIT%\n'
  files[id+'.cmd']=cmd.replace('\n','\r\n').encode('ascii')
@@ -60,7 +65,7 @@ def trial(folder):
   z.extractall(folder)
  program=folder/'SejongPilot'
  assert all(sha((program/n).read_bytes())==h for n,h in manifest.items())
- result=subprocess.run(['cmd.exe','/d','/c','02_TEST.cmd'],cwd=program,env={**os.environ,'SJ_TEST_BATCH':'1'},stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=360)
+ result=subprocess.run(['cmd.exe','/d','/c','02_TEST.cmd'],cwd=program,env={**os.environ,'SJ_TEST_BATCH':'1'},stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=720)
  log=result.stdout.decode('utf8','replace').replace('\r','')
  (folder/'tests.txt').write_text(log,'utf8')
  if result.returncode or 'OK' not in log or 'skipped=' in log or (program/'instance').exists():

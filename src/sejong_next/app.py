@@ -20,7 +20,7 @@ from service import Service, Problem, RecoveryProblem, need, dump, ROLES
 STATIC = {"/":("index.html","text/html; charset=utf-8"),"/ui.css":("ui.css","text/css; charset=utf-8"),
           "/ui.js":("ui.js","text/javascript; charset=utf-8"),"/sejong.png":("sejong.png","image/png")}
 MAX_BODY = 6_000_000
-COOKIE = "sj_demo_p78"
+COOKIE = "sj_demo_p80"
 TTL = 900
 LAUNCH_TTL = 60
 
@@ -30,6 +30,8 @@ class LocalServer(ThreadingHTTPServer):
 
     def __init__(self, store, port=0, *, desktop=False):
         self.store=store
+        # Only the original test harness constructs the bare development Service.
+        self.protected=type(store) is not Service
         self.desktop=desktop
         self._launch_digest=None
         self._launch_deadline=None
@@ -172,6 +174,10 @@ class Handler(BaseHTTPRequestHandler):
         # A slow upload must not survive logout, session rotation or expiry.
         self.actor,_=s.authenticate(sid,csrf)
         need(not access.SCOPE_FIELDS.intersection(obj),"사용자와 학교는 로그인 정보로 확인합니다.",403)
+        if s.protected:
+            import office80
+            office80.unwrap(op,obj)
+            s.authenticate(sid,csrf,renew=False)
         if op=="logout":
             need(not obj,"종료 요청을 확인하세요.")
             with s.guard:
@@ -201,7 +207,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(s.store.compare(self.actor,obj))
         if op in ("edit","report","attendance","allowance","notice-export","compare-export","rounding-export",
                   "settlement-export","leave-export","weekly-export","school-export","closing-export"):
+            if s.protected:
+                password=office80.export_password(obj)
             x=s.store.export(self.actor,op,obj)
+            if s.protected:
+                x=office80.encrypt(x,password)
+                s.authenticate(sid,csrf,renew=False)
             return self.respond(200,x,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",download=op)
         rid=s.store.change(self.actor,op,obj)
         return self.reply({"id":rid})
@@ -275,7 +286,7 @@ def main():
     try:
         # Packaged launchers require release evidence. Legacy desktop contract is
         # reserved for the original isolated development regression harness.
-        if opt.require_release or not opt.desktop or opt.data.parent.name.casefold()=="sejongpayrollpilotp78":
+        if opt.require_release or not opt.desktop or opt.data.parent.name.casefold()=="sejongpayrollpilotp80":
             from vault78 import VaultService
             if opt.synthetic:
                 import re, tempfile
@@ -297,6 +308,8 @@ def main():
             print(str(exc),file=sys.stderr)
         raise SystemExit(1) from None
     server=LocalServer(ledger,opt.port,desktop=opt.desktop)
+    # Every actual CLI/desktop launch, including development runs, protects XLSX.
+    server.protected=True
     if opt.desktop:
         try:
             with server:

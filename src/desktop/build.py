@@ -26,7 +26,7 @@ def package(program, dest):
     bundle=build/'desktop.zip'
     icon=build/'pilot.ico'
     icon.write_bytes(app_icon())
-    names=['app.py','g07_78.py','g09_78.py','vault78.py','service.py','access.py','recovery.py','payroll.py','revision.py','excelio.py','maintenance.py','notice_history.py',
+    names=['app.py','g07_78.py','g09_78.py','vault78.py','office80.py','service.py','access.py','recovery.py','payroll.py','revision.py','excelio.py','maintenance.py','notice_history.py',
            'basis.py','scenario.py','rounding.py','settlement.py','leave.py','weekly.py','school.py','intake.py','hwpxio.py','closing.py',
            'docs/협약_노무대조.md','docs/보험_검토.md']
     if (program/'evidence.py').is_file():
@@ -47,6 +47,8 @@ def package(program, dest):
           '/resource:'+str(bundle)+',app.zip','/win32icon:'+str(icon),'/out:'+str(exe),
           str(ROOT/'Launcher.cs'),str(ROOT/'Bundle.cs')]
     subprocess.run(args,cwd=build,check=True,timeout=45)
+    if os.environ.get('SJ_BUILD_SIGNER'):
+        subprocess.run([os.environ['SJ_BUILD_SHELL'],'-NoProfile','-NonInteractive','-File',str(ROOT.parent/'sign_build.ps1'),str(exe)],check=True,timeout=90)
     binary=exe.read_bytes()
     assert binary[:2]==b'MZ'
     (dest/exe.name).write_bytes(binary)

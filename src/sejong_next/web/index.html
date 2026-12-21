@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>교육공무직 급여 검산 · 세종특별자치시교육청 시범 P40 · UI P78</title>
+<title>교육공무직 급여 검산 · 세종특별자치시교육청 시범 P40 · UI P80</title>
 <link rel="icon" href="/sejong.png">
 <link rel="stylesheet" href="/ui.css">
 <script defer src="/ui.js"></script>
@@ -18,6 +18,20 @@
    <select id="decision-reason" required disabled><option value="">사유를 선택하세요</option></select>
   </div>
   <div class="actions"><button value="cancel" formnovalidate>취소</button><button id="yes" value="ok" class="solid">확인</button></div>
+ </form>
+</dialog>
+<dialog id="office" aria-labelledby="office-title" aria-describedby="office-help">
+ <form method="dialog" autocomplete="off" novalidate>
+  <h2 id="office-title"></h2>
+  <p id="office-help"></p>
+  <label for="office-pass" id="office-label">파일 암호</label>
+  <input type="password" id="office-pass" autocomplete="off" autocapitalize="none" spellcheck="false" required autofocus aria-describedby="office-help office-error">
+  <div id="office-repeat" hidden>
+   <label for="office-again">새 암호 확인</label>
+   <input type="password" id="office-again" autocomplete="off" autocapitalize="none" spellcheck="false" disabled aria-describedby="office-error">
+  </div>
+  <p role="alert" id="office-error"></p>
+  <div class="actions"><button type="button" id="office-cancel">취소</button><button type="submit" class="solid" id="office-accept">확인</button></div>
  </form>
 </dialog>
 <div id="message" role="alert" hidden></div>

@@ -24,7 +24,7 @@ function cancelEvidence(){
 }
 function discardSession(){
  // 로그인 화면 바깥에 남는 확인창과 알림, 내려받기 링크도 함께 비운다.
- cancelEvidence();
+ cancelEvidence();cancelOffice?.();
  lastPanels.clear();lastWeeks.clear();
  sessionEpoch++;state=null;selected=null;page='work';tab='wages';contract='A01';lastRequest=0;
  const dialog=$('#confirm');
@@ -102,13 +102,91 @@ function checkConflictFocus(){
  });
 }
 window.addEventListener('resize',checkConflictFocus);
+let cancelOffice=null;
+window.addEventListener('pagehide',()=>cancelOffice?.());
+function officePassword(label,creating=false){
+ const box=$('#office'),form=box.querySelector('form'),pass=$('#office-pass'),again=$('#office-again');
+ const error=$('#office-error'),cancel=$('#office-cancel');
+ const reset=()=>{
+   pass.value=again.value=error.textContent='';
+   pass.removeAttribute('aria-invalid');again.removeAttribute('aria-invalid');
+ };
+ reset();
+ $('#office-title').textContent=creating?'엑셀 파일 암호 설정':label+' 암호 입력';
+ $('#office-label').textContent=creating?'새 암호':'파일 암호';
+ $('#office-help').textContent=creating
+   ?'공백 없이 영문 대문자·소문자, 숫자, 특수문자를 모두 넣어 12~15자로 정하세요. 파일을 다시 열 때 이 암호가 필요합니다.'
+   :'엑셀에서 파일을 열 때 쓰는 암호를 입력하세요. 암호는 이번 요청에만 사용합니다.';
+ $('#office-accept').textContent=creating?'암호 설정 후 받기':'계속';
+ $('#office-repeat').hidden=again.disabled=!creating;again.required=creating;
+ return new Promise((resolve,reject)=>{
+   const finish=value=>{
+     reset();
+     form.onsubmit=cancel.onclick=box.oncancel=cancelOffice=null;
+     if(box.open)box.close();
+     if(value===null)reject(Object.assign(Error('암호 입력을 취소했습니다.'),{officeCancelled:true}));
+     else resolve(value);
+   };
+   const invalid=(field,message)=>{
+     field.setAttribute('aria-invalid','true');error.textContent=message;
+     field.focus();field.select();
+   };
+   cancelOffice=()=>finish(null);
+   cancel.onclick=cancelOffice;
+   box.oncancel=e=>{e.preventDefault();finish(null)};
+   form.onsubmit=e=>{
+     e.preventDefault();
+     const p=pass.value;
+     pass.removeAttribute('aria-invalid');again.removeAttribute('aria-invalid');
+     if(creating){
+       if(!/^[!-~]{12,15}$/.test(p)||!/[A-Z]/.test(p)||!/[a-z]/.test(p)||!/[0-9]/.test(p)||!/[^\da-zA-Z]/.test(p))
+         return invalid(pass,'영문 대문자·소문자, 숫자, 특수문자를 조합해 공백 없이 12~15자로 입력하세요.');
+       if(p!==again.value)return invalid(again,'암호가 다릅니다. 새 암호를 한 번 더 입력하세요.');
+     }else if(!p||Array.from(p).length>255||/[\u0000-\u001f\u007f-\u009f]/.test(p))
+       return invalid(pass,'제어 문자 없이 파일 암호를 1~255자로 입력하세요.');
+     finish(p);
+   };
+   box.showModal();pass.focus();
+ });
+}
+// 미리보기와 접수를 각각 처리한다. 기존 요청 객체나 화면 상태에는 암호를 붙이지 않는다.
+async function officeBody(op,body,file,currentSession){
+ if(file&&op!=='hwpx-form'&&op!=='evidence'){
+   const xlsxPassword=await officePassword('',true);
+   currentSession();
+   return JSON.stringify({...body,xlsxPassword});
+ }
+ const encrypted=value=>typeof value==='string'&&value.startsWith('0M8R4KGxGu');
+ if(op==='correct'&&!encrypted(body.workbook))
+   throw Object.assign(Error('암호가 설정된 정정본을 선택하세요. 엑셀에서 수정한 뒤 암호를 유지해 저장하세요.'),{op,status:422});
+ let fields=[];
+ if(op==='correct')fields=[['workbook','정정본',body.workbook]];
+ if(op==='upload'||op==='hwpx-preview'||op==='hwpx-submit'){
+   fields=[['attendance','근태표',body.attendance]];
+   if(op==='upload')fields.push(['allowance','수당명세서',body.allowance]);
+ }
+ if(op==='bulk-preview'||op==='bulk-submit')
+   fields=body.files.map((data,i)=>[String(i),(i+1)+'번 파일',data]);
+ const xlsxPasswords={};
+ for(const [key,label,value] of fields){
+   if(!encrypted(value))continue;
+   xlsxPasswords[key]=await officePassword(label);
+   currentSession();
+ }
+ return JSON.stringify(Object.keys(xlsxPasswords).length?{...body,xlsxPasswords}:body);
+}
 async function api(op,body,file=false,signal){
  if(recoveryLocked)throw Object.assign(Error('복구 기준을 확인하세요.'),{expired:true});
  const epoch=sessionEpoch;
  const currentSession=()=>{if(sessionEpoch!==epoch||signal?.aborted)throw Object.assign(Error('접속이 종료되었습니다.'),{expired:true})};
  const options={cache:'no-store',credentials:'same-origin',signal};
- if(body)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':state?.csrf||''},body:JSON.stringify(body)});
- const r=await fetch('/api/'+op,options);
+ if(body){
+   const encoded=await officeBody(op,body,file,currentSession);
+   currentSession();
+   Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':state?.csrf||''},body:encoded});
+ }
+ let r;
+ try{r=await fetch('/api/'+op,options)}finally{delete options.body}
  currentSession();
  if(!r.ok){
    const x=await r.json().catch(()=>({}));currentSession();
@@ -193,7 +271,7 @@ async function run(fn,submission='',reportDownload=false){
  const source=reportDownload?panelKey():null;
  if(reportDownload)dismissReportFailure();
  const stopKeys=reportDownload?watchReportKeys():null;
- try{await fn()}catch(ex){if(recoveryLocked||ex.expired)return;const msg=ex instanceof TypeError?'실행 창과 서버 연결을 확인하세요.':ex.message;
+ try{await fn()}catch(ex){if(recoveryLocked||ex.expired||ex.officeCancelled)return;const msg=ex instanceof TypeError?'실행 창과 서버 연결을 확인하세요.':ex.message;
  if($('#loginerr'))$('#loginerr').textContent=msg;
  else if(submission==='upload'&&ex.missingInput)fileIssue={el:ex.missingInput,text:msg};
  else if(submission==='upload'&&ex.op==='upload'&&ex.status===422&&$('#allowance')){
@@ -252,7 +330,7 @@ function render(){
  ${page==='work'?workContext():''}
 
  ${page==='work'?workspace():page==='bulk'?bulkView():page==='hwpx'?hwpxView():page==='school'?schoolView()+closingView():page==='history'?logbook():page==='basis'?basisView():page==='leave'?leaveView():security()}
- <footer><span>세종특별자치시교육청 · 교육공무직 급여 검산</span><span>S01 가상 학교 &nbsp; / &nbsp; 단일 PC 시범판 · UI P78</span></footer></main>`;
+ <footer><span>세종특별자치시교육청 · 교육공무직 급여 검산</span><span>S01 가상 학교 &nbsp; / &nbsp; 단일 PC 시범판 · UI P80</span></footer></main>`;
  $('nav button.on')?.setAttribute('aria-current','page');
  if($('#contract'))$('#contract').onchange=e=>{
    const next=e.target.value;
@@ -541,6 +619,7 @@ function initHwpx(){
      show(view);
    }catch(ex){
      if(seq!==generation||!currentScreen())return;
+     if(ex.officeCancelled){out.textContent='미리보기를 취소했습니다.';preview.focus();return}
      out.innerHTML=errors([ex.status?ex.message:'파일과 실행 창을 확인한 뒤 다시 시도하세요.']);
    }
    out.focus();
@@ -561,6 +640,7 @@ function initHwpx(){
      if(!currentScreen())return;
      for(const el of inputs)el.disabled=false;
      preview.disabled=false;
+     if(ex.officeCancelled){submit.disabled=false;submit.focus();return}
      if(ex.status){draft=null;out.innerHTML=errors([ex.message])}
      else{submit.disabled=false;out.innerHTML=errors(['접수 결과를 받지 못했습니다. 실행 창을 확인한 뒤 같은 파일로 다시 접수하세요.'])}
      out.focus();return;
@@ -668,6 +748,7 @@ function initBulk(){
      }
    }catch(ex){
      if(files!==selectedFiles||!out.isConnected)return;
+     if(ex.officeCancelled){out.textContent='계약별 짝 확인을 취소했습니다.';preview.focus();return}
      errors([{message:ex.status?ex.message:'파일과 실행 창을 확인한 뒤 다시 시도하세요.'}]);
    }
    out.focus();
@@ -686,6 +767,7 @@ function initBulk(){
    }catch(ex){
      if(!out.isConnected)return;
      input.disabled=add.disabled=false;
+     if(ex.officeCancelled){submit.disabled=false;submit.focus();return}
      if(ex.status){draft=null;errors([{message:ex.message+' 파일과 원장을 다시 확인하세요.'}])}
      else{submit.disabled=false;errors([{message:'접수 결과를 받지 못했습니다. 실행 창과 파일을 확인한 뒤 일괄 접수를 다시 눌러 주세요.'}])}
      out.focus();return;
@@ -1095,6 +1177,7 @@ async function compareTrial(act){
      throw Error('승인판과 시험 조건을 다시 확인하세요.');
    output.innerHTML=trialResult(data);
  }catch(ex){
+   if(ex.officeCancelled)return;
    if(!state)throw ex;
    if(live()){
      const alert=document.createElement('div');alert.className='alert';
@@ -1178,6 +1261,7 @@ async function compareRounding(act){
      throw Error('검산 번호와 끝수 처리 방식을 다시 확인하세요.');
    output.innerHTML=roundingResult(data);
  }catch(ex){
+   if(ex.officeCancelled)return;
    if(!state)throw ex;
    if(live()){
      const alert=document.createElement('div');alert.className='alert';
@@ -1251,6 +1335,7 @@ async function readSettlement(act){
       Object.keys(request).some(k=>data[k]!==request[k]))throw Error('검산 번호와 정산 금액을 다시 확인하세요.');
    output.innerHTML=settlementResult(data);
  }catch(ex){
+   if(ex.officeCancelled)return;
    if(live())output.innerHTML='<div class="alert" role="alert">'+
      (ex instanceof TypeError?'실행 창과 서버 연결을 확인하세요.':esc(ex.message))+' 위의 ‘다시 조회’를 눌러 주세요.</div>';
  }finally{
@@ -1501,6 +1586,7 @@ async function readWeekly(act,fromTab=false){
      }
    }
  }catch(ex){
+   if(ex.officeCancelled)return;
    if(live()){
      rememberFocus();
      output.onclick=null;
@@ -1735,6 +1821,7 @@ async function readLeave(act){
      showLeave(output,data);
    }
  }catch(ex){
+   if(ex.officeCancelled)return;
    if(!live())return;
    const message=ex instanceof TypeError?'근태 사례를 불러오지 못했습니다. 연결 상태를 확인하세요.':ex.message;
    if(file&&ex.status!==412){notice(message,true);return}
@@ -2074,7 +2161,7 @@ function storageView(){
  (ok?'<p><b>G07　암호화 저장</b>　원장과 복구 사본을 Windows 사용자별로 암호화하고 키를 자격 증명 관리자에 따로 보관합니다.</p>'+
  '<p><b>G09　외부 기록 대조</b>　조회 시점의 원장 이력 '+won(state.count)+'건을 Windows 응용 프로그램 로그의 최신 기록과 대조했습니다.</p>'+
  '<p>이 PC의 프로그램 외부에 기록합니다. 다른 서버로 전송하지 않습니다. 내려받은 엑셀은 별도로 보관하세요.</p>':
- '<p>이 실행 환경에서는 P78 보호 상태를 확인할 수 없습니다. 설치판에서 다시 확인하세요.</p>')+'</section>';
+ '<p>이 실행 환경에서는 P80 보호 상태를 확인할 수 없습니다. 설치판에서 다시 확인하세요.</p>')+'</section>';
 }
 function security(){
  return storageView()+recoveryView()+releaseView()+evidenceView()+'<section class="pane security-checks"><div class="row"><h2>원장 및 접속 상태</h2><span class="flag ok">단일 PC</span></div>'+

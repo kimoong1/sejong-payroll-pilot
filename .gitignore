@@ -46,3 +46,10 @@
 !/demo/_headers
 
 !/checks/test_vault78.py
+!/src/fetch_office.py
+!/src/office-wheels.json
+!/src/sign_build.ps1
+!/checks/qa80.py
+!/checks/Excel80Qa.cs
+!/checks/checksignature80.ps1
+!/checks/test_office80.py

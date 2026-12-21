@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$RuntimeZip)
+param([Parameter(Mandatory=$true)][string]$RuntimeZip, [string]$SigningThumbprint="")
 $ErrorActionPreference = 'Stop'
 $zip = (Resolve-Path -LiteralPath $RuntimeZip).Path
 $expected = '52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964'
@@ -11,6 +11,10 @@ Copy-Item -LiteralPath $zip -Destination (Join-Path $src 'pyembed.zip')
 $embed = Join-Path $stage 'embed'
 Expand-Archive -LiteralPath $zip -DestinationPath $embed
 $python = Join-Path $embed 'python.exe'
+$env:SJ_BUILD_SHELL = (Get-Process -Id $PID).Path
+$env:SJ_BUILD_SIGNER = $SigningThumbprint
+& $python -I -B -X utf8 (Join-Path $src 'fetch_office.py')
+if ($LASTEXITCODE -ne 0) {throw 'Office dependency verification failed'}
 $csc = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $native = Join-Path $src 'sejong_next\NativeExcel'
 & $csc /nologo /platform:x64 /target:exe /optimize+ /codepage:65001 /r:Microsoft.CSharp.dll "/out:$native.exe" "$native.cs"
@@ -30,6 +34,6 @@ foreach ($attempt in 1,2) {
     $check = Start-Process -FilePath $setup.FullName -ArgumentList '--verify-install' -Wait -PassThru -WindowStyle Hidden
     if ($check.ExitCode -ne 0) {throw 'Installer smoke test failed'}
 }
-$copy = Get-ChildItem -Path (Join-Path $install 'test-install\Programs\SejongPayrollPilotP78\*.exe')
+$copy = Get-ChildItem -Path (Join-Path $install 'test-install\Programs\SejongPayrollPilotP80\*.exe')
 if ((Get-FileHash -LiteralPath $copy.FullName).Hash -ne (Get-FileHash -LiteralPath $binary.FullName).Hash) {throw 'Installed executable mismatch'}
 Write-Output $setup.FullName

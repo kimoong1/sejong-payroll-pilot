@@ -1577,3 +1577,15 @@ body .history-log .decision-info[tabindex="-1"]:focus{outline:3px solid #643b95;
 
 .gate-list ol{display:block;list-style:none;margin:10px 0 0;padding:0}
 .gate-list ol>li{text-align:left;align-items:start;min-width:0}
+
+#office{width:min(27rem,94vw);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,5vw,26px);border-radius:6px;background:var(--paper,#fffefa)}
+#office h2{margin:0;font-size:1.25rem;line-height:1.4}
+#office-help{margin:8px 0 16px;color:var(--muted);font-size:1rem;line-height:1.6}
+#office label{display:block;margin:12px 0 5px;font-weight:600}
+#office input{width:100%;min-width:0;min-height:44px;padding:8px 10px;font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--rule,#707975);border-radius:4px;background:white}
+#office input[aria-invalid=true]{border-color:var(--hold,#883817)}
+#office-error{margin:8px 0 0;color:var(--hold,#883817);font-size:1rem}
+#office-error:empty{margin:0}
+#office .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+#office button{min-height:44px;min-width:72px;border-radius:4px}
+#office :is(input,button):focus-visible{outline:3px solid var(--blue);outline-offset:3px}

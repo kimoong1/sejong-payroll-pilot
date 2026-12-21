@@ -53,7 +53,7 @@ internal sealed class Engine : IDisposable {
         child.ErrorDataReceived+=delegate(object s,DataReceivedEventArgs e){};
         child.BeginErrorReadLine();
         var task=child.StandardOutput.ReadLineAsync();
-        if(!task.Wait(24000)||String.IsNullOrEmpty(task.Result))throw new IOException("START");
+        if(!task.Wait(45000)||String.IsNullOrEmpty(task.Result))throw new IOException("START");
         var record=new JavaScriptSerializer().Deserialize<Dictionary<string,string>>(task.Result);
         if(record.ContainsKey("release"))throw new DeliveryStop();
         if(record.ContainsKey("recovery"))throw new RecoveryStop(record["recovery"]);
@@ -100,7 +100,7 @@ internal class Desk:Form {
     }
     internal Desk(Engine instance,EventWaitHandle signal){
         engine=instance;revive=signal;
-        Text="세종 급여검산 P78"; StartPosition=FormStartPosition.CenterScreen;
+        Text="세종 급여검산 P80"; StartPosition=FormStartPosition.CenterScreen;
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.White;FormBorderStyle=FormBorderStyle.FixedSingle;
         AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96f,96f);
@@ -159,8 +159,8 @@ static class Start {
             SetProcessDPIAware();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SejongPayrollPilotP78");
-            string key=@"Local\SejongPayrollPilotP78-"+WindowsIdentity.GetCurrent().User.Value;
+            string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SejongPayrollPilotP80");
+            string key=@"Local\SejongPayrollPilotP80-"+WindowsIdentity.GetCurrent().User.Value;
             bool created;
             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,key,out created)){
                 if(!created){signal.Set();return 0;}
