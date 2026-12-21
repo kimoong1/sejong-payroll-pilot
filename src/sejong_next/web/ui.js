@@ -252,7 +252,7 @@ function render(){
  ${page==='work'?workContext():''}
 
  ${page==='work'?workspace():page==='bulk'?bulkView():page==='hwpx'?hwpxView():page==='school'?schoolView()+closingView():page==='history'?logbook():page==='basis'?basisView():page==='leave'?leaveView():security()}
- <footer><span>세종특별자치시교육청 · 교육공무직 급여 검산</span><span>S01 가상 학교 &nbsp; / &nbsp; 단일 PC 시범판 · UI P76</span></footer></main>`;
+ <footer><span>세종특별자치시교육청 · 교육공무직 급여 검산</span><span>S01 가상 학교 &nbsp; / &nbsp; 단일 PC 시범판 · UI P77</span></footer></main>`;
  $('nav button.on')?.setAttribute('aria-current','page');
  if($('#contract'))$('#contract').onchange=e=>{
    const next=e.target.value;
@@ -2019,6 +2019,19 @@ function releaseView(){
      <div><dt>검증표 연결 시험</dt><dd>${won(r.linked)}건</dd></div>
      <div><dt>기관 심사 전</dt><dd>${won(r.pending)}개</dd></div>
    </dl>
+   <details class="gate-list"><summary>기관 심사 전 11건 · 담당자와 할 일</summary><p>가상 자료 시험 결과와 별도로 기관의 검토가 필요합니다. 실제 업무망 전환은 보류 중입니다.</p><ol>
+<li><strong>G01　사업 유형·보안성 검토</strong><span><b>사업 책임자</b> · 도입 범위와 보안 부서의 검토 경로를 문서로 정합니다.</span></li>
+<li><strong>G02　업무정보와 환경 분류</strong><span><b>업무·보안 담당</b> · 입력 파일, 원장, 출력물과 처리하는 PC의 등급을 정합니다.</span></li>
+<li><strong>G03　개인정보 처리 검토</strong><span><b>개인정보 담당</b> · 필수 항목, 처리 근거, 보관 기간과 파기 절차를 정합니다.</span></li>
+<li><strong>G04　배치·연계·통신 경계</strong><span><b>네트워크 담당</b> · 실제 망 구성과 파일을 주고받을 수 있는 경로를 승인받습니다.</span></li>
+<li><strong>G05　기관 계정과 직무 분리</strong><span><b>인증 담당</b> · 기관 계정, 다중 인증, 직무별 권한과 인사이동 시 회수를 확인합니다.</span></li>
+<li><strong>G06　서버와 전송 보호</strong><span><b>서버 담당</b> · 운영 서버의 인증서, 업데이트와 접속 가능한 단말을 확인합니다.</span></li>
+<li><strong>G07　암호화와 키 분리</strong><span><b>암호키 관리 담당</b> · 시범판의 원장과 무결성 키는 같은 PC에 있습니다. 별도 키 보관과 저장 암호화가 필요합니다.</span></li>
+<li><strong>G08　단말과 반입 파일 검사</strong><span><b>단말 보안 담당</b> · 승인된 단말과 매체에서 파일 검사, 격리 및 복구 절차를 확인합니다.</span></li>
+<li><strong>G09　독립된 감사·사고 대응</strong><span><b>보안관제 담당</b> · 같은 PC의 기록만으로는 동시 복원을 구별할 수 없습니다. 독립 기록과 경보를 시험합니다.</span></li>
+<li><strong>G10　거래·장애·재난 복구</strong><span><b>운영·DB 담당</b> · 기관의 허용 복구 시간과 손실 범위를 정하고 복원 후 원장을 대조합니다.</span></li>
+<li><strong>G11　적용 판정과 잔여 위험</strong><span><b>기관 결정권자</b> · 미결 위험의 담당자와 기한을 정하고 기관의 사용 범위 결정을 받습니다.</span></li>
+</ol></details>
  </section>`;
 }
 function evidenceView(){

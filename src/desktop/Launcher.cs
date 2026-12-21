@@ -38,6 +38,7 @@ internal sealed class Engine : IDisposable {
     internal string Url, Editor, Approver, Launch;
     public void Start(string home) {
         Directory.CreateDirectory(home);
+        if((File.GetAttributes(home)&FileAttributes.ReparsePoint)!=0)throw new IOException();
         var root=Bundle.Prepare(home);
         string data=Path.Combine(home,"instance");
         if(Directory.Exists(data)&&(File.GetAttributes(data)&FileAttributes.ReparsePoint)!=0)
@@ -99,7 +100,7 @@ internal class Desk:Form {
     }
     internal Desk(Engine instance,EventWaitHandle signal){
         engine=instance;revive=signal;
-        Text="세종 급여검산"; StartPosition=FormStartPosition.CenterScreen;
+        Text="세종 급여검산 P77"; StartPosition=FormStartPosition.CenterScreen;
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.White;FormBorderStyle=FormBorderStyle.FixedSingle;
         AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96f,96f);
@@ -158,8 +159,8 @@ static class Start {
             SetProcessDPIAware();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SejongPayrollPilotP76");
-            string key=@"Local\SejongPayrollPilotP76-"+WindowsIdentity.GetCurrent().User.Value;
+            string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SejongPayrollPilotP77");
+            string key=@"Local\SejongPayrollPilotP77-"+WindowsIdentity.GetCurrent().User.Value;
             bool created;
             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,key,out created)){
                 if(!created){signal.Set();return 0;}

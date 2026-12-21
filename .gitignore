@@ -32,3 +32,15 @@
 !/src/sejong_next/tests/*.py
 !/src/sejong_next/samples/**/0?_가상*_2026-12.xlsx
 !/src/sejong_next/samples/**/0?_가상*_2026-12.hwpx
+!/docs/
+!/docs/*.md
+!/docs/images/
+!/docs/images/*.png
+!/checks/
+!/checks/security_smoke.py
+!/checks/gate_report.py
+!/demo/
+!/demo/index.html
+!/demo/sheet.css
+!/demo/sheet.js
+!/demo/_headers

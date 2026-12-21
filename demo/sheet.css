@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+:root{--ink:#242b30;--muted:#4e5961;--blue:#203f60;--line:#c4c6c4;--paper:#fffefa;font:16px/1.57 "Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#eeede8;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+body,p,h1,dl,dd,fieldset,legend{margin:0;padding:0}::selection{background:#c9ddf0}header{background:var(--blue);color:white}header div,main{max-width:1020px;margin:auto;padding:0 4%}header div{height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px}header span,.scope,caption,footer{font-size:14px}
+main{margin:24px auto 48px;padding:34px clamp(16px,4vw,48px);background:var(--paper);border:1px solid var(--line)}
+.scope,.lead,dt,footer,caption{color:var(--muted)}
+h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.038em;margin:6px 0;line-height:1.4}
+section{margin:24px 0 0;padding:15px 0 18px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+button,select,.steps label{font:inherit;letter-spacing:inherit;min-height:44px;color:var(--ink);background:transparent;cursor:pointer;border:1px solid #888f94;padding:6px 14px;border-radius:3px}
+button:hover,select:hover,.steps label:hover{background:#f1f3f4}button:focus-visible,select:focus-visible,.steps label:has(:focus-visible){outline:3px solid #16639c;outline-offset:3px}
+.control,.steps,.steps label,.switch{display:flex;align-items:center;gap:10px}
+.control label,legend{font-weight:700;margin-right:12px}.control select{max-width:100%}#reset{margin-left:auto;color:var(--blue);border:0;text-decoration:underline;text-underline-offset:4px}
+fieldset{min-width:0;border:0;margin-top:13px}legend{float:left;line-height:44px;width:76px}
+.steps label{flex:1;justify-content:center;gap:6px;padding:7px}.steps label:has(:checked){background:var(--blue);color:white;border-color:var(--blue);font-weight:700}input{accent-color:#203f60;margin:0;width:16px;height:16px;flex-shrink:0}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:21px 0}
+dl div{padding:0 24px;text-align:right;border-left:1px solid var(--line)}dl div:first-child{border:0;padding-left:0}dl div:last-child{padding-right:0}
+dd{font-size:clamp(22px,3.1vw,30px);font-weight:700;line-height:1.4}small{font-size:16px;margin-left:5px}.warning{color:#923511}
+#summary p{background:#f1f1eb;padding:12px 16px;font-size:15px;border-left:3px solid var(--blue)}
+.switch{margin-top:20px;gap:0;border-bottom:1px solid var(--line)}
+.switch button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 18px}
+.switch [aria-pressed=true]{font-weight:bold;border-bottom-color:var(--blue);color:var(--blue)}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:15px}caption{text-align:left;padding:14px 0 9px}th,td{padding:8px 12px;border-bottom:1px solid #d4d4cf}th:first-child{text-align:left}tbody th{font-weight:400}thead,tfoot{background:#eeefec}tfoot{font-weight:bold;border-top:2px solid var(--ink)}tr.marked{background:#fff2dd;color:#793012}#sheet p{margin:14px 0}footer{padding-top:20px}footer p+p{margin-top:6px}
+@media(max-width:760px){main{margin:0 auto;border:0;padding:22px 15px}header div{font-size:15px}.lead{font-size:15px}legend{float:none;line-height:32px}fieldset{margin-top:8px}.steps{display:grid;grid-template-columns:1fr;gap:5px}.steps label{justify-content:start;padding:8px 11px}.control{display:grid;grid-template-columns:1fr auto;gap:4px}.control select{grid-row:2;grid-column:1/-1;width:100%}#reset{padding:2px 8px}dl{display:block;margin:13px 0}dl div,dl div:first-child{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:baseline}dd{font-size:21px}small{font-size:14px}#summary p{font-size:14px}.switch button{flex:1;padding:8px 0;font-size:15px}table{font-size:14px}td,th{padding:8px 3px}th:first-child{width:30%}td{letter-spacing:-.035em}tbody th{word-break:keep-all}.scope{font-size:13px}}
+@media(max-width:365px){main{padding:16px 10px}table{font-size:13px}td,th{padding:7px 2px}th:first-child{width:25%}}
+@media(forced-colors:active){.switch [aria-pressed=true],.steps label:has(:checked){outline:2px solid Highlight;text-decoration:underline}}

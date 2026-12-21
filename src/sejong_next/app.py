@@ -20,7 +20,7 @@ from service import Service, Problem, RecoveryProblem, need, dump, ROLES
 STATIC = {"/":("index.html","text/html; charset=utf-8"),"/ui.css":("ui.css","text/css; charset=utf-8"),
           "/ui.js":("ui.js","text/javascript; charset=utf-8"),"/sejong.png":("sejong.png","image/png")}
 MAX_BODY = 6_000_000
-COOKIE = "sj_demo"
+COOKIE = "sj_demo_p77"
 TTL = 900
 LAUNCH_TTL = 60
 
@@ -120,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("X-Frame-Options","DENY")
         self.send_header("Referrer-Policy","no-referrer")
+        self.send_header("Cross-Origin-Opener-Policy","same-origin")
+        self.send_header("X-DNS-Prefetch-Control","off")
         self.send_header("Cross-Origin-Resource-Policy","same-origin")
         self.send_header("Permissions-Policy","camera=(), microphone=(), geolocation=()")
         self.send_header("Content-Security-Policy","default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")

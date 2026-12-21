@@ -1565,3 +1565,15 @@ body .history-log .decision-info[tabindex="-1"]:focus{outline:3px solid #643b95;
 
 /* 보류 항목 바로가기의 바깥 초점선도 화면 안에 들어오게 한다. */
 .paper-view .report :is([data-do=first-gap],[data-do=show-insurance]){scroll-margin-block:6px}
+
+/* P77. Institutional decisions stay separate from test results. */
+.gate-list{margin-top:14px;border-top:1px solid #abaea9;color:#20292e}
+.gate-list summary{cursor:pointer;display:list-item;padding:13px 4px;min-height:46px;color:#213d5c;font-weight:700}
+.gate-list summary:focus-visible{outline:3px solid #214d79;outline-offset:1px}
+.gate-list ol>li{display:grid;grid-template-columns:minmax(15em,32%) 1fr;gap:8px;padding:11px 4px;border-top:1px solid #d2d1cb;font-size:15px;line-height:1.65}
+.gate-list li>strong{font-weight:700}
+.gate-list li>span{margin:0;color:#34414a;font-size:inherit}
+@media(max-width:800px){.gate-list ol>li{grid-template-columns:1fr;gap:2px}}
+
+.gate-list ol{display:block;list-style:none;margin:10px 0 0;padding:0}
+.gate-list ol>li{text-align:left;align-items:start;min-width:0}

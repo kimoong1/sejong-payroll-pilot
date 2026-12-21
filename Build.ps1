@@ -30,6 +30,6 @@ foreach ($attempt in 1,2) {
     $check = Start-Process -FilePath $setup.FullName -ArgumentList '--verify-install' -Wait -PassThru -WindowStyle Hidden
     if ($check.ExitCode -ne 0) {throw 'Installer smoke test failed'}
 }
-$copy = Get-ChildItem -Path (Join-Path $install 'test-install\Programs\SejongPayrollPilotP76\*.exe')
+$copy = Get-ChildItem -Path (Join-Path $install 'test-install\Programs\SejongPayrollPilotP77\*.exe')
 if ((Get-FileHash -LiteralPath $copy.FullName).Hash -ne (Get-FileHash -LiteralPath $binary.FullName).Hash) {throw 'Installed executable mismatch'}
 Write-Output $setup.FullName
