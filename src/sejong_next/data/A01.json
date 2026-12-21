@@ -1,0 +1,137 @@
+{
+  "profile": "S01-202612-CBA25-1.1",
+  "purpose": "가상 검산용. 실제 지급 및 신고 금지",
+  "org_id": "S01",
+  "contract_id": "A01",
+  "person_key": "TEST-02",
+  "job": "사무행정실무원(월급제)",
+  "type": "Ⅱ",
+  "vacation_work": "상시 근무 가정",
+  "month": "2026-12",
+  "time_zone": "Asia/Seoul",
+  "week_start": "MON",
+  "weekly_holiday": "SUN",
+  "hire_date": "2022-03-01",
+  "active_through": null,
+  "full_month": true,
+  "series": "일반 근로시간제",
+  "school_term_all_days": true,
+  "scope_dates": [
+    "2026-11-30",
+    "2027-01-03"
+  ],
+  "holiday_dates": [
+    "2026-12-25",
+    "2027-01-01"
+  ],
+  "decimal_precision": "소수 계산 후 지정한 단계에서만 끝수 처리",
+  "versions": {
+    "contract": "CT1",
+    "calendar": "CA1",
+    "rules": "CBA25-SJ-202612-v1.1",
+    "insurance": "IN-202612-v1.1",
+    "template": "DEMO-1",
+    "batch": "B202612A"
+  },
+  "hours": {
+    "shift_start": "08:30",
+    "shift_end": "16:30",
+    "paid_break_start": "12:00",
+    "paid_break_end": "12:30",
+    "ordinary_day_work_min": 450,
+    "ordinary_day_paid_min": 480,
+    "daily_threshold_min": 480,
+    "weekly_threshold_min": 2400,
+    "weekly_extra_limit_min": 720,
+    "night_start": "22:00",
+    "night_end": "06:00",
+    "holiday_step_min": 480
+  },
+  "wage": {
+    "monthly_basic": 2144500,
+    "service_step": 41000,
+    "approved_steps": 4,
+    "step_cap": 24,
+    "risk": 0,
+    "hygiene": 0,
+    "meal": 160000,
+    "risk_eligible": false,
+    "hygiene_eligible": false,
+    "full_month_ratio": [
+      1,
+      1
+    ],
+    "hour_divisor": 209,
+    "min_included_demo": 2308500,
+    "min_month_hours": 209,
+    "min_wage_hour": 10320,
+    "premium_rates": {
+      "daily_extra": "0.50",
+      "holiday_first": "0.50",
+      "holiday_later": "1.00",
+      "night": "0.50"
+    },
+    "paid_holiday_in_monthly": true,
+    "local_premium_state": "SCHOOL_EXTRA_DEMO",
+    "production_enabled": false,
+    "admin": 50000,
+    "annual_bonus": 1000000,
+    "annual_holiday": 2144500,
+    "rounding": "CEIL_ITEM_DEMO",
+    "ordinary_basis_note": "월정액 12회와 연 상여·명절 합계 ÷ (209시간 × 12). 시간급 중간 반올림 없음."
+  },
+  "insurance": {
+    "all_eligible_demo": true,
+    "notice_period": "2026-12",
+    "eligibility_period": "2026-12",
+    "basis_won": {
+      "NPS": 3000000,
+      "NHIS": 3000000,
+      "EI": 3000000,
+      "WCI": 3000000
+    },
+    "rates": {
+      "NPS_employee": "0.0475",
+      "NPS_employer": "0.0475",
+      "NHIS_total": "0.0719",
+      "NHIS_share": "0.5",
+      "LTC_income": "0.009448",
+      "EI_employee": "0.009",
+      "EI_employer_extra": "0.0085",
+      "WCI_employer_assumed": "0.0096"
+    },
+    "limits": {
+      "NPS_base": [
+        410000,
+        6590000
+      ],
+      "NHIS_total": [
+        20160,
+        9183480
+      ]
+    },
+    "ltc_ratio_decimals": 4,
+    "notice_demo_floor_per_line_won": 10,
+    "note": "보험별 독립 결정 기준액. 연금은 공단 결정액, 건강은 보수월액, 고용·산재는 월평균보수. 사업장 통지와 끝수 처리는 실무 확인 대상."
+  },
+  "role_keys": {
+    "submit": "EDITOR01",
+    "approve": "APPROVER01",
+    "policy": "POLICY01",
+    "insurance": "INSURE01"
+  },
+  "note": "교육행정실무자 시범용 가상 계약. 특수업무수당·통상시급·보험 기초값은 검산 예시, 실지급 금지.",
+  "agreement": {
+    "signed": "2026-02-11",
+    "initial_end": "2026-08-31",
+    "policy_month": "2026-12",
+    "renewal_basis": "DEMO_NO_SUCCESSOR_ASSUMED",
+    "employment_at_signing": true,
+    "budget_approved_demo": true,
+    "coverage_confirmed_demo": true,
+    "full_service_second_half": true,
+    "school": true,
+    "bonus_month": 12,
+    "source_sha256": "138269cc3b97aa9b2712047f23c1f36d13c01359728e986663e6c412be1d843b"
+  }
+}

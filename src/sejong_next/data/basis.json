@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "edition": "SJ-202612-P27.1",
+  "sources": [
+    {
+      "label": "전국 단체(임금)협약",
+      "source": "2025년 협약서 1~9쪽 · 부칙 6~9쪽",
+      "sha256": "138269cc3b97aa9b2712047f23c1f36d13c01359728e986663e6c412be1d843b"
+    },
+    {
+      "label": "교육공무직원 노무관리 실무 사례집",
+      "source": "세종교육 2022-124 · Ⅴ-3 85쪽 등",
+      "sha256": "3fd6c83ce8f4ac3f6a482bc9887778e4c9a0067ba4fe2772e2aec81101d12d4b"
+    },
+    {
+      "label": "교육공무직원 등 종합관리계획",
+      "source": "세종 2026년 1월판 · 43~47쪽, 50쪽 이후",
+      "sha256": "9e2f611ab62955d86b8370607171b8a9b6646da1916181489067f7c1d98c5f96"
+    },
+    {
+      "label": "학교업무 이해하기",
+      "source": "세종 2026년 7월판 · 137~139쪽, 189쪽",
+      "sha256": "34ab3e47bda42d87988fa59f065818ac6531488db2bde86828f8c4d970992d91"
+    },
+    {
+      "label": "학교업무 이해하기 개정표",
+      "source": "세종 2026년 개정표(수정)",
+      "sha256": "5ebbb9f49de3e234ec857bbd7b14b85636ca10d95210768fdd4940995708ca4d"
+    }
+  ],
+  "files": {
+    "payroll.py": "5af77aa16f9265dd43f9929b1192f9d2d33f7d807d7a8a4095cadba231e9922a",
+    "data/A01.json": "5bb78edf403b2cf96b03d4bb456cd37005886df9eea53508c05d5f37f4ef559a",
+    "data/C01.json": "bec9ee63e42e22a2fae534056836226fd7f635cb96b6239e3b5d190b3490c65b",
+    "docs/협약_노무대조.md": "a90ee1639ada33f9adf0f744d06fbcfbdf2e02ced2269e140724b30d7f9c4817",
+    "docs/보험_검토.md": "24355cdceb4b1e90c0bf9913e024ddac4a96bf00466c357763eba9b0cc8639eb"
+  },
+  "agreement": {
+    "signed": "2026-02-11",
+    "initial_end": "2026-08-31",
+    "successor": "DEMO_NO_SUCCESSOR_ASSUMED",
+    "actual_successor": "UNVERIFIED",
+    "source_sha256": "138269cc3b97aa9b2712047f23c1f36d13c01359728e986663e6c412be1d843b"
+  },
+  "periods": [
+    {
+      "org_id": "S01",
+      "contract_id": "A01",
+      "job": "사무행정실무원(월급제)",
+      "type": "Ⅱ",
+      "contract": "CT1",
+      "profile": "S01-202612-CBA25-1.1",
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "rules": "CBA25-SJ-202612-v1.1",
+      "insurance": "IN-202612-v1.1",
+      "review": "DEMO_REVIEWED",
+      "coverage": "DEMO_ONLY",
+      "policy": "f055b678e3149d8a9bb5a7042b054935c4c4fe014028ad480e4134b2d3a82293"
+    },
+    {
+      "org_id": "S01",
+      "contract_id": "C01",
+      "job": "조리실무사",
+      "type": "Ⅱ",
+      "contract": "CT1",
+      "profile": "S01-202612-CBA25-1.1",
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "rules": "CBA25-SJ-202612-v1.1",
+      "insurance": "IN-202612-v1.1",
+      "review": "DEMO_REVIEWED",
+      "coverage": "DEMO_ONLY",
+      "policy": "5f3cd835d0a9ef4cdff4450e2b601d464aa8040a7d69b225ca7d3b986027c01a"
+    }
+  ]
+}
