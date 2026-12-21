@@ -20,7 +20,7 @@ from service import Service, Problem, RecoveryProblem, need, dump, ROLES
 STATIC = {"/":("index.html","text/html; charset=utf-8"),"/ui.css":("ui.css","text/css; charset=utf-8"),
           "/ui.js":("ui.js","text/javascript; charset=utf-8"),"/sejong.png":("sejong.png","image/png")}
 MAX_BODY = 6_000_000
-COOKIE = "sj_demo_p77"
+COOKIE = "sj_demo_p78"
 TTL = 900
 LAUNCH_TTL = 60
 
@@ -262,6 +262,7 @@ def main():
     ap.add_argument("--no-browser",action="store_true")
     ap.add_argument("--desktop",action="store_true")
     ap.add_argument("--require-release",action="store_true",help=argparse.SUPPRESS)
+    ap.add_argument("--synthetic", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--port",type=int,default=0)
     ap.add_argument("--data",type=Path,default=BASE/"instance")
     opt=ap.parse_args()
@@ -272,7 +273,22 @@ def main():
             print("배포 파일 대조 실패. 원본 배포 파일을 확인하세요.",file=sys.stderr)
         raise SystemExit(1)
     try:
-        ledger=Service(opt.data)
+        # Packaged launchers require release evidence. Legacy desktop contract is
+        # reserved for the original isolated development regression harness.
+        if opt.require_release or not opt.desktop or opt.data.parent.name.casefold()=="sejongpayrollpilotp78":
+            from vault78 import VaultService
+            if opt.synthetic:
+                import re, tempfile
+                if not (opt.desktop and opt.require_release and
+                        re.fullmatch("SejongCheck-[0-9a-f]{32}",opt.data.parent.name)
+                        and opt.data.parent.parent.resolve()==Path(tempfile.gettempdir()).resolve()
+                        and not opt.data.exists()):
+                    raise RecoveryProblem("storage")
+            ledger=VaultService(opt.data,testing=opt.synthetic)
+        else:
+            if opt.synthetic or (opt.data/'ledger.p78').exists():
+                raise RecoveryProblem("storage")
+            ledger=Service(opt.data)
     except RecoveryProblem as exc:
         if opt.desktop:
             # Only a fixed reason code is given to the native launcher.
@@ -282,8 +298,13 @@ def main():
         raise SystemExit(1) from None
     server=LocalServer(ledger,opt.port,desktop=opt.desktop)
     if opt.desktop:
-        with server:
-            run_desktop(server)
+        try:
+            with server:
+                run_desktop(server)
+        finally:
+            if opt.synthetic:
+                from g07_78 import cred_delete_test
+                cred_delete_test(ledger.target)
         return
     print("\n    세종특별자치시교육청  |  비공식 급여 검산 시범\n")
     print("    브라우저 주소     "+server.url)

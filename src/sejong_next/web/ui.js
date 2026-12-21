@@ -252,7 +252,7 @@ function render(){
  ${page==='work'?workContext():''}
 
  ${page==='work'?workspace():page==='bulk'?bulkView():page==='hwpx'?hwpxView():page==='school'?schoolView()+closingView():page==='history'?logbook():page==='basis'?basisView():page==='leave'?leaveView():security()}
- <footer><span>세종특별자치시교육청 · 교육공무직 급여 검산</span><span>S01 가상 학교 &nbsp; / &nbsp; 단일 PC 시범판 · UI P77</span></footer></main>`;
+ <footer><span>세종특별자치시교육청 · 교육공무직 급여 검산</span><span>S01 가상 학교 &nbsp; / &nbsp; 단일 PC 시범판 · UI P78</span></footer></main>`;
  $('nav button.on')?.setAttribute('aria-current','page');
  if($('#contract'))$('#contract').onchange=e=>{
    const next=e.target.value;
@@ -2026,9 +2026,9 @@ function releaseView(){
 <li><strong>G04　배치·연계·통신 경계</strong><span><b>네트워크 담당</b> · 실제 망 구성과 파일을 주고받을 수 있는 경로를 승인받습니다.</span></li>
 <li><strong>G05　기관 계정과 직무 분리</strong><span><b>인증 담당</b> · 기관 계정, 다중 인증, 직무별 권한과 인사이동 시 회수를 확인합니다.</span></li>
 <li><strong>G06　서버와 전송 보호</strong><span><b>서버 담당</b> · 운영 서버의 인증서, 업데이트와 접속 가능한 단말을 확인합니다.</span></li>
-<li><strong>G07　암호화와 키 분리</strong><span><b>암호키 관리 담당</b> · 시범판의 원장과 무결성 키는 같은 PC에 있습니다. 별도 키 보관과 저장 암호화가 필요합니다.</span></li>
+<li><strong>G07　암호화와 키 분리</strong><span><b>암호키 관리 담당</b> · Windows 사용자별 원장 보호와 키 보관을 확인하고 기관 키 관리·복구 기준을 검토합니다.</span></li>
 <li><strong>G08　단말과 반입 파일 검사</strong><span><b>단말 보안 담당</b> · 승인된 단말과 매체에서 파일 검사, 격리 및 복구 절차를 확인합니다.</span></li>
-<li><strong>G09　독립된 감사·사고 대응</strong><span><b>보안관제 담당</b> · 같은 PC의 기록만으로는 동시 복원을 구별할 수 없습니다. 독립 기록과 경보를 시험합니다.</span></li>
+<li><strong>G09　독립된 감사·사고 대응</strong><span><b>보안관제 담당</b> · Windows 응용 프로그램 로그 대조를 확인하고 별도 관제 서버 이관과 경보를 시험합니다.</span></li>
 <li><strong>G10　거래·장애·재난 복구</strong><span><b>운영·DB 담당</b> · 기관의 허용 복구 시간과 손실 범위를 정하고 복원 후 원장을 대조합니다.</span></li>
 <li><strong>G11　적용 판정과 잔여 위험</strong><span><b>기관 결정권자</b> · 미결 위험의 담당자와 기한을 정하고 기관의 사용 범위 결정을 받습니다.</span></li>
 </ol></details>
@@ -2068,8 +2068,16 @@ async function exportEvidence(){
    button.removeAttribute('aria-busy');button.disabled=false;
  }
 }
+function storageView(){
+ const ok=state.vault78?.checked===true&&Number.isSafeInteger(state.count)&&state.vault78.auditCount===state.count;
+ return '<section class="pane vault78"><h2>원장 보호 확인</h2>'+
+ (ok?'<p><b>G07　암호화 저장</b>　원장과 복구 사본을 Windows 사용자별로 암호화하고 키를 자격 증명 관리자에 따로 보관합니다.</p>'+
+ '<p><b>G09　외부 기록 대조</b>　조회 시점의 원장 이력 '+won(state.count)+'건을 Windows 응용 프로그램 로그의 최신 기록과 대조했습니다.</p>'+
+ '<p>이 PC의 프로그램 외부에 기록합니다. 다른 서버로 전송하지 않습니다. 내려받은 엑셀은 별도로 보관하세요.</p>':
+ '<p>이 실행 환경에서는 P78 보호 상태를 확인할 수 없습니다. 설치판에서 다시 확인하세요.</p>')+'</section>';
+}
 function security(){
- return recoveryView()+releaseView()+evidenceView()+'<section class="pane security-checks"><div class="row"><h2>원장 및 접속 상태</h2><span class="flag ok">단일 PC</span></div>'+
+ return storageView()+recoveryView()+releaseView()+evidenceView()+'<section class="pane security-checks"><div class="row"><h2>원장 및 접속 상태</h2><span class="flag ok">단일 PC</span></div>'+
  '<div class="session-scope"><div><span>담당 학교</span><strong>'+esc(state.identity.org)+'</strong></div>'+
  '<div><span>가상 사용자</span><strong>'+esc(state.identity.userId)+'</strong></div>'+
  '<div><span>현재 역할</span><strong>'+(isEditor()?'입력':'승인')+' 담당자</strong></div></div>'+

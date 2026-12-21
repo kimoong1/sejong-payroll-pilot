@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Windows.Forms;
 
 static class Setup {
-    const string Product="세종 급여검산 P77", FileName="세종 급여검산.exe";
+    const string Product="세종 급여검산 P78", FileName="세종 급여검산.exe";
     static string Sha(string file){
         using(var stream=File.OpenRead(file))
         using(var sha=SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","");
@@ -38,7 +38,7 @@ static class Setup {
             dynamic link=shell.CreateShortcut(tmp);
             link.TargetPath=exe;
             link.WorkingDirectory=Path.GetDirectoryName(exe);
-            link.Description="세종 급여검산 시범판 P77 열기";
+            link.Description="세종 급여검산 시범판 P78 열기";
             link.IconLocation=exe+",0";
             link.Save();
             File.Move(tmp,file);
@@ -51,7 +51,7 @@ static class Setup {
         try {
             string root=test?Folder(AppDomain.CurrentDomain.BaseDirectory,"test-install"):Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             string desktop=test?Folder(root,"Desktop"):Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            string dir=Folder(Folder(root,"Programs"),"SejongPayrollPilotP77");
+            string dir=Folder(Folder(root,"Programs"),"SejongPayrollPilotP78");
             string exe=Path.Combine(dir,FileName);
             if(!File.Exists(exe)){
                 string tmp=Path.Combine(dir,Guid.NewGuid().ToString("N")+".tmp");

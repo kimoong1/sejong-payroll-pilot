@@ -11,8 +11,8 @@ SOURCE = Path(__file__).resolve().parents[1] / "src/sejong_next/docs/보안통�
 SOURCE_HASH = "e5c93863f7aeea2e88a7655dd57132a78668bc7b10e8203e03df1aba6cd6f96f"
 # Same canonical ordered list of 430 test IDs used by the baseline evidence.
 TEST_HASH = "a67da530044cbf0127299d6207c021bed5ed8ad5a24cf7404862694e5ade44c1"
-RUNS = (("사전", "사전시험.txt", 161), ("배포", "자동시험.txt", 162),
-        ("빈 폴더 독립 추출", "빈폴더_재시험.txt", 162))
+RUNS = (("사전", "사전시험.txt", 164), ("배포", "자동시험.txt", 165),
+        ("빈 폴더 독립 추출", "빈폴더_재시험.txt", 165))
 CASE = re.compile(r"(test_\w+) \((test_\w+\.\w+\.(test_\w+))\) \.\.\. ok", re.ASCII)
 
 # These are cross-references only. Never edit the release decision or the signed-off template.
@@ -39,15 +39,15 @@ GATES = {
             "공용 운영 전 서버 구성, 허용 단말, 보안 업데이트, TLS 인증서 검증과 갱신을 확인합니다.",
             ["test_http.TestHTTP.test_loopback_host_and_headers", "test_desktop.TestDesktop.test_desktop_ticket_expiry",
              "test_desktop.TestDesktop.test_desktop_single_use_concurrent"]),
-    "G07": ("**미해결**. 백업에서 무결성 키를 제외하고 잘못된 키를 거부합니다. 원장과 키가 같은 폴더에 있으며 저장자료 암호화·독립 키 보관은 구현되지 않았습니다.",
-            "원장·백업·출력 파일의 암호화 방식과 별도 키 저장소를 정하고 접근, 교체, 폐기, 복구를 검증합니다.",
+    "G07": ("**P78 설치판에 적용**. 원장과 복구 사본은 Windows 사용자 단위 DPAPI로 보호합니다. 무결성 키와 추가 보호값은 Windows 자격 증명 관리자에 분리했습니다. 운영용 키 서버와 출력 파일 암호화는 별도입니다.",
+            "운영 키 보관과 접근 감사를 정하고 교체·폐기·복구, 반출 파일 보호와 검증필 모듈 적용 여부를 확인합니다.",
             ["test_maintenance.TestMaintenance.test_restore_both_contracts_no_key_copy_no_change",
              "test_maintenance.TestMaintenance.test_wrong_key_or_broken_request_seal_blocks_capture"]),
     "G08": ("엑셀의 매크로·추가 실행 자료와 한글 서식의 스크립트·첨부물 등 비허용 구조를 거부합니다.",
             "승인 단말, 이동식 매체, 동기화 제한 및 악성 파일 검사·격리·복구 절차를 시험합니다.",
             ["test_excel_edges.TestExcelEdges.test_macro_container_and_extra_binary_are_blocked",
              "test_hwpx.TestHwpx.test_script_attachments_unknown_parts_and_ambiguous_names"]),
-    "G09": ("**미해결**. 기록 연결 오류는 차단하지만 원장과 기준 사본이 함께 과거 시점으로 돌아가면 탐지하지 못합니다. 시험에서 이 한계를 재현했습니다.",
+    "G09": ("**P78 설치판에 적용**. 원장 밖의 Windows 응용 프로그램 로그 및 자격 증명에 저장한 최신 세대와 대조합니다. 기존 파일 두 개의 동시 복원과 모의 과거 기록 재사용을 차단했습니다. 같은 PC 전체를 함께 되돌리는 경우에는 별도 관제 서버가 필요합니다.",
             "별도 보호 장소에 감사 기록을 보관하고 시각 동기화, 변경 경보와 사고 대응을 훈련합니다.",
             ["test_ledger.TestLedger.test_event_guard_and_invalid_chain_fail_closed",
              "test_recovery38.TestRecovery38.test_previous_matched_pair_demonstrates_same_machine_limit"]),
@@ -112,7 +112,7 @@ def report(pack):
         f"가상자료로 같은 430개 시험을 세 차례 통과했습니다. 이 중 {len(expected)}개를 아래 항목에 연결했습니다. "
         "시험은 기능과 한계를 확인하는 근거입니다. 기관의 판단과 승인 상태는 바뀌지 않습니다.",
         "",
-        "**먼저 보완할 사항**은 G07의 원장 암호화와 키 분리, G09의 독립 감사 기록입니다. "
+        "G07과 G09는 설치판에서 구현하고 [별도 보안 시험](검증기록.md)으로 확인했습니다. 아래 430건은 기존 저장 방식의 한계 재현을 포함한 공통 시험입니다. "
         "가상 학교 한 곳에서 확인한 범위를 실제 학교에 그대로 적용할 수 없습니다.",
         "",
         "## 항목별 확인 결과와 후속 조치",

@@ -112,3 +112,6 @@ web/sejong.png
 web/ui.css
 web/ui.js
 weekly.py
+g07_78.py
+g09_78.py
+vault78.py

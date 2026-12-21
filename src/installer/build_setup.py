@@ -5,7 +5,7 @@ def compile_installer(exe,icon,dest):
     compiler=Path(os.environ['SystemRoot'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     digest=hashlib.sha256(exe.read_bytes()).hexdigest().upper()
     dest.mkdir(exist_ok=True,parents=True)
-    out=dest/'세종 급여검산 P77 설치.exe'
+    out=dest/'세종 급여검산 P78 설치.exe'
     if out.exists():raise FileExistsError(out)
     with tempfile.TemporaryDirectory(dir=root) as folder:
         pin=Path(folder)/'Payload.cs'

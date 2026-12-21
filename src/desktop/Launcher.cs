@@ -26,9 +26,9 @@ internal sealed class RecoveryStop : Exception {
             case "missing": Reason="승인판 대조 기록이 없습니다.";break;
             case "ledger": Reason="원장이나 검증 키가 없습니다.";break;
             case "ahead": Reason="대조 기록이 원장보다 오래되었습니다.";break;
-            case "storage": Reason="원장과 대조 기록을 함께 열 수 없습니다.";break;
+            case "storage": Reason="암호화 저장소, Windows 자격 증명 또는 응용 프로그램 로그에 접근할 수 없습니다.";break;
             case "invalid": Reason="대조 기록의 형식과 서명을 확인할 수 없습니다.";break;
-            default: Reason="원장과 대조 기록이 일치하지 않습니다.";break;
+            default: Reason="암호화 원장, 대조 사본과 Windows 감사 기록을 확인하세요.";break;
         }
     }
 }
@@ -36,7 +36,7 @@ internal sealed class RecoveryStop : Exception {
 internal sealed class Engine : IDisposable {
     Process child;
     internal string Url, Editor, Approver, Launch;
-    public void Start(string home) {
+    public void Start(string home,bool test=false) {
         Directory.CreateDirectory(home);
         if((File.GetAttributes(home)&FileAttributes.ReparsePoint)!=0)throw new IOException();
         var root=Bundle.Prepare(home);
@@ -44,7 +44,7 @@ internal sealed class Engine : IDisposable {
         if(Directory.Exists(data)&&(File.GetAttributes(data)&FileAttributes.ReparsePoint)!=0)
             throw new IOException();
         var psi=new ProcessStartInfo(Path.Combine(root,@"runtime\python.exe"),
-            "-I -B -X utf8 -u app.py --desktop --require-release --data \""+data+"\"");
+            "-I -B -X utf8 -u app.py --desktop --require-release "+(test?"--synthetic ":"")+"--data \""+data+"\"");
         psi.WorkingDirectory=root;
         psi.UseShellExecute=false;
         psi.RedirectStandardOutput=psi.RedirectStandardInput=psi.RedirectStandardError=true;
@@ -100,7 +100,7 @@ internal class Desk:Form {
     }
     internal Desk(Engine instance,EventWaitHandle signal){
         engine=instance;revive=signal;
-        Text="세종 급여검산 P77"; StartPosition=FormStartPosition.CenterScreen;
+        Text="세종 급여검산 P78"; StartPosition=FormStartPosition.CenterScreen;
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.White;FormBorderStyle=FormBorderStyle.FixedSingle;
         AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96f,96f);
@@ -148,7 +148,7 @@ static class Start {
                 // Always a fresh synthetic installation. No access to the user's normal ledger.
                 string sandbox=Path.Combine(Path.GetTempPath(),"SejongCheck-"+Guid.NewGuid().ToString("N"));
                 using(var app=new Engine()){
-                    app.Start(sandbox);
+                    app.Start(sandbox,true);
                     Console.WriteLine(new JavaScriptSerializer().Serialize(new{launch=app.Launch,editor=app.Editor,approver=app.Approver}));
                     Console.Out.Flush();
                     Console.ReadLine();
@@ -159,8 +159,8 @@ static class Start {
             SetProcessDPIAware();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SejongPayrollPilotP77");
-            string key=@"Local\SejongPayrollPilotP77-"+WindowsIdentity.GetCurrent().User.Value;
+            string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SejongPayrollPilotP78");
+            string key=@"Local\SejongPayrollPilotP78-"+WindowsIdentity.GetCurrent().User.Value;
             bool created;
             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,key,out created)){
                 if(!created){signal.Set();return 0;}

@@ -44,3 +44,5 @@
 !/demo/sheet.css
 !/demo/sheet.js
 !/demo/_headers
+
+!/checks/test_vault78.py

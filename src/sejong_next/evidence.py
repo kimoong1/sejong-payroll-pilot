@@ -11,7 +11,7 @@ EXPECTED = ""
 NAME="review.zip"
 PARTS=("01_검토요약.html","02_통제별증빙.csv","03_근거목록.json","SHA256.txt")
 CORE=tuple(
-    f+".py" for f in ("app","delivery","service","access","recovery","payroll","revision","excelio","maintenance",
+    f+".py" for f in ("app","g07_78","g09_78","vault78","delivery","service","access","recovery","payroll","revision","excelio","maintenance",
                      "notice_history","basis","scenario","rounding","settlement","leave","weekly",
                      "school","intake","hwpxio","closing")
 )+("docs/협약_노무대조.md","docs/보험_검토.md","web/ui.js","web/index.html","web/ui.css","web/sejong.png",

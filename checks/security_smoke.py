@@ -1,4 +1,4 @@
-"""P77 security smoke test. Only isolated --desktop/--self-test, no installed state.
+"""P78 security smoke test. Only isolated --desktop/--self-test, no installed state.
 Run Python with -I -B. Supply --source path/to/app.py or --exe path/to/application.exe.
 Only pass/fail, counts and a SHA-256 are printed. No persistent logs or browser sessions.
 """
@@ -104,7 +104,7 @@ def verify(executable, source, temp):
                 calls+=1
                 return payload,h
         html,_=request("/")
-        check(b"P77" in html, "ui-version")
+        check(b"P78" in html, "ui-version")
         check(ticket.encode() not in html and pin.encode() not in html, "clean-start-page")
         for p in ("/ui.css","/ui.js","/sejong.png"):
             request(p)
@@ -112,14 +112,16 @@ def verify(executable, source, temp):
         def start(role, path, data):
             b,h=request(path,data)
             cookie=SimpleCookie(h.get("Set-Cookie",""))
-            check(set(cookie)=={"sj_demo_p77"}, "p77-cookie")
-            k=cookie["sj_demo_p77"]
+            check(set(cookie)=={"sj_demo_p78"}, "p78-cookie")
+            k=cookie["sj_demo_p78"]
             check(k["httponly"] and k["samesite"].lower()=="strict" and k["path"]=="/"
                   and not k["domain"] and not k["expires"], "cookie-properties")
             csrf=json.loads(b)["csrf"]
             check(k.value and csrf and k.value!=csrf, "csrf")
-            session=("sj_demo_p77="+k.value,csrf)
+            session=("sj_demo_p78="+k.value,csrf)
             status=json.loads(request("/api/status",session=session)[0])
+            if executable:
+                check(status["vault78"]=={"checked":True,"auditCount":status["count"]},"protected-storage")
             check(status["role"]==role and status["csrf"]==csrf, "role")
             check(status["integrity"] and status["history"]==[], "fresh-ledger")
             check(set(status["profiles"])=={"A01","C01"}, "fixtures")
@@ -127,7 +129,7 @@ def verify(executable, source, temp):
 
         def stop(session):
             b,h=request("/api/logout",{},session)
-            k=SimpleCookie(h["Set-Cookie"])["sj_demo_p77"]
+            k=SimpleCookie(h["Set-Cookie"])["sj_demo_p78"]
             check(not k.value and k["max-age"]=="0" and json.loads(b)=={}, "logout")
 
         editor,release=start("editor","/api/launch",{"ticket":ticket})
@@ -148,7 +150,7 @@ def verify(executable, source, temp):
             audit=hashlib.sha256(content).hexdigest()
         stop(approver)
     return dict(ok=True, mode="self-test" if executable else "source", release=release["status"],
-        headersCheckedOn=calls, p77SessionCookie=True, roles=["editor","approver"], logoutCount=2,
+        headersCheckedOn=calls, p78SessionCookie=True, roles=["editor","approver"], logoutCount=2,
         freshSyntheticLedger=True, evidenceSHA256=audit, shutdown=True)
 
 
